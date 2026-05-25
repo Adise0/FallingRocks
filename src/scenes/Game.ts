@@ -3,7 +3,8 @@ import * as Phaser from "phaser";
 const ROCK_SPAWN_DELAY = 3000;
 const ROCK_SPEED_BASE = 200;
 const INSTANTKILL_DURATION = 30;
-const RESPAWN_DURATION = 5000;
+const RESPAWN_DURATION = 2000;
+const DIFFICULTY_INTERVAL = 50;
 
 enum PlayerState {
   NORMAL = "NORMAL",
@@ -158,6 +159,7 @@ export class Game extends Phaser.Scene {
       .setOrigin(0, 1.5);
 
     this.startTimers();
+    this.spawnRocks();
   }
 
   private startTimers(): void {
@@ -201,10 +203,9 @@ export class Game extends Phaser.Scene {
     for (let i = 0; i < 3; i++) {
       const x = Phaser.Math.Between(20, this.scale.width - 20);
 
-      // target 20-40px display size on a 1378px wide image
       const targetSize = Phaser.Math.Between(20, 40);
       const initialScale = targetSize / 1378;
-      const scaleSpeed = Phaser.Math.FloatBetween(0.00001, 0.00003); // proportionally tiny
+      const scaleSpeed = Phaser.Math.FloatBetween(0.00001, 0.00003);
 
       const rock = this.add.image(x, -20, "rock");
       rock.setScale(initialScale);
@@ -248,6 +249,21 @@ export class Game extends Phaser.Scene {
   private incrementScore(): void {
     this.score += 10;
     this.scoreText.setText(`Score: ${this.score}`);
+
+    if (this.score % DIFFICULTY_INTERVAL === 0) {
+      this.rockSpeed = Math.min(this.rockSpeed + 30, 600);
+
+      const newDelay = Math.max(this.spawnDelay - 200, 800);
+      if (newDelay !== this.spawnDelay) {
+        this.spawnDelay = newDelay;
+        this.spawnTimer.reset({
+          delay: this.spawnDelay,
+          callback: this.spawnRocks,
+          callbackScope: this,
+          loop: true,
+        });
+      }
+    }
   }
 
   private handleHit(_player: unknown, rock: unknown): void {
