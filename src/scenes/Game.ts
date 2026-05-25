@@ -205,7 +205,7 @@ export class Game extends Phaser.Scene {
   }
 
   private trySpawnPowerup(): void {
-    if (Math.random() > 0.03) return;
+    if (Math.random() > 0.05) return;
 
     const types = [
       PowerupType.LIFE,
@@ -371,7 +371,6 @@ export class Game extends Phaser.Scene {
 
       const hw = rect.displayWidth / 2;
       const hh = rect.displayHeight / 2;
-      body.reset(rect.x, rect.y);
       body.setOffset(-hw, -hh);
 
       if (rect.y > this.scale.height + 40) rect.destroy();
