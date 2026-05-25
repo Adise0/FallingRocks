@@ -6,6 +6,7 @@ window.addEventListener("DOMContentLoaded", () => {
   const config: Phaser.Types.Core.GameConfig = {
     type: Phaser.AUTO,
     backgroundColor: "#1a1a2e",
+    // dom: { createContainer: true },
     scene: [MainMenu, Game],
     parent: "game-container",
     physics: {

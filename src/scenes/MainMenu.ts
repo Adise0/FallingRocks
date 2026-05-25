@@ -6,9 +6,14 @@ type PanelName = "main" | "leaderboard";
 
 export class MainMenu extends Phaser.Scene {
   private panels!: Record<PanelName, MainPanel | LeaderboardPanel>;
+  private initData: { gameOver?: boolean; score?: number } = {};
 
   constructor() {
-    super({ key: "MenuScene" });
+    super({ key: "MainMenu" });
+  }
+
+  init(data: { gameOver?: boolean; score?: number }): void {
+    this.initData = data ?? {};
   }
 
   create(): void {
@@ -17,7 +22,13 @@ export class MainMenu extends Phaser.Scene {
       leaderboard: new LeaderboardPanel(this),
     };
 
-    this.showPanel("main");
+    if (this.initData.gameOver && this.initData.score !== undefined) {
+      const lb = this.panels.leaderboard as LeaderboardPanel;
+      this.showPanel("leaderboard");
+      lb.setScore(this.initData.score);
+    } else {
+      this.showPanel("main");
+    }
   }
 
   showPanel(name: PanelName): void {

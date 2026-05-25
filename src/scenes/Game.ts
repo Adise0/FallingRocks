@@ -332,7 +332,9 @@ export class Game extends Phaser.Scene {
         this.gameOverText
           .setText(`GAME OVER\nScore: ${this.score}`)
           .setVisible(true);
-
+        this.time.delayedCall(1500, () => {
+          this.scene.start("MainMenu", { gameOver: true, score: this.score });
+        });
         break;
     }
   }
