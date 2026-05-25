@@ -19,7 +19,7 @@ enum PowerupType {
 }
 
 export class Game extends Phaser.Scene {
-  private player!: Phaser.GameObjects.Rectangle;
+  private player!: Phaser.GameObjects.Image;
   private rocks!: Phaser.Physics.Arcade.Group;
   private powerups!: Phaser.Physics.Arcade.Group;
 
@@ -69,7 +69,9 @@ export class Game extends Phaser.Scene {
 
     const { width, height } = this.scale;
 
-    this.player = this.add.rectangle(width / 2, height - 48, 40, 40, 0x00d4ff);
+    this.player = this.add.image(width / 2, height - 48, "character");
+    this.physics.add.existing(this.player);
+
     this.physics.add.existing(this.player);
     const playerBody = this.player.body as Phaser.Physics.Arcade.Body;
     playerBody.setCollideWorldBounds(true);
@@ -150,6 +152,11 @@ export class Game extends Phaser.Scene {
       .setOrigin(0.5)
       .setVisible(false);
 
+    const tileHeight = 16;
+    this.add
+      .tileSprite(0, height - tileHeight / 2, width, tileHeight, "ground-tile")
+      .setOrigin(0, 1.5);
+
     this.startTimers();
   }
 
@@ -193,16 +200,21 @@ export class Game extends Phaser.Scene {
   private spawnRocks(): void {
     for (let i = 0; i < 3; i++) {
       const x = Phaser.Math.Between(20, this.scale.width - 20);
-      const initialScale = Phaser.Math.FloatBetween(0.7, 1.5);
-      const size = 32 * initialScale;
 
-      const rock = this.add.rectangle(x, -20, size, size, 0xe94560);
+      // target 20-40px display size on a 1378px wide image
+      const targetSize = Phaser.Math.Between(20, 40);
+      const initialScale = targetSize / 1378;
+      const scaleSpeed = Phaser.Math.FloatBetween(0.00001, 0.00003); // proportionally tiny
+
+      const rock = this.add.image(x, -20, "rock");
       rock.setScale(initialScale);
-      rock.setData("scaleSpeed", Phaser.Math.FloatBetween(0.0003, 0.0008));
+      rock.setData("scaleSpeed", scaleSpeed);
       this.rocks.add(rock);
       this.physics.add.existing(rock);
 
       const body = rock.body as Phaser.Physics.Arcade.Body;
+      body.setSize(rock.displayWidth, rock.displayHeight);
+      body.setOffset(-rock.displayWidth / 2, -rock.displayHeight / 2);
       body.setVelocityY(
         Phaser.Math.Between(this.rockSpeed * 0.7, this.rockSpeed * 1.3),
       );
@@ -241,17 +253,16 @@ export class Game extends Phaser.Scene {
   private handleHit(_player: unknown, rock: unknown): void {
     if (this.playerState === PlayerState.RESPAWNING) return;
 
-    const rect = rock as Phaser.GameObjects.Rectangle;
+    const img = rock as Phaser.GameObjects.Image;
 
     if (this.playerState === PlayerState.INSTANTKILL) {
-      rect.destroy();
+      img.destroy();
       this.score += 20;
       this.scoreText.setText(`Score: ${this.score}`);
       return;
     }
 
-    // NORMAL
-    rect.destroy();
+    img.destroy();
     this.lives--;
     this.updateLivesHUD();
     this.cameras.main.shake(200, 0.01);
@@ -284,7 +295,8 @@ export class Game extends Phaser.Scene {
 
     switch (state) {
       case PlayerState.NORMAL:
-        this.player.setAlpha(1).setFillStyle(0x00d4ff);
+        this.player.setAlpha(1);
+        this.player.clearTint();
         this.instantKillText.setText("");
         if (this.instantKillCountdown) {
           this.instantKillCountdown.remove();
@@ -304,7 +316,8 @@ export class Game extends Phaser.Scene {
         break;
 
       case PlayerState.INSTANTKILL:
-        this.player.setFillStyle(0xffdd00);
+        this.player.setAlpha(1);
+        this.player.setTint(0xffdd00);
         this.instantKillRemaining = INSTANTKILL_DURATION;
         this.instantKillText.setText(
           `⚡ INSTANT KILL: ${this.instantKillRemaining}s`,
@@ -370,19 +383,15 @@ export class Game extends Phaser.Scene {
     }
 
     this.rocks.getChildren().forEach((r) => {
-      const rect = r as Phaser.GameObjects.Rectangle;
+      const img = r as Phaser.GameObjects.Image;
+      const scaleSpeed = img.getData("scaleSpeed") as number;
+      img.setScale(img.scale + scaleSpeed);
 
-      const scaleSpeed = rect.getData("scaleSpeed") as number;
-      rect.setScale(rect.scale + scaleSpeed);
+      const body = img.body as Phaser.Physics.Arcade.Body;
+      body.setSize(img.displayWidth, img.displayHeight);
+      body.setOffset(-img.displayWidth / 2, -img.displayHeight / 2);
 
-      const body = rect.body as Phaser.Physics.Arcade.Body;
-      body.setSize(rect.displayWidth, rect.displayHeight);
-
-      const hw = rect.displayWidth / 2;
-      const hh = rect.displayHeight / 2;
-      body.setOffset(-hw, -hh);
-
-      if (rect.y > this.scale.height + 40) rect.destroy();
+      if (img.y > this.scale.height + 40) img.destroy();
     });
   }
 
