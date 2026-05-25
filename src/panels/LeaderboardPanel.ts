@@ -11,6 +11,8 @@ import {
 export class LeaderboardPanel extends BasePanel {
   private overlay!: HTMLElement;
   private pendingScore: number | null = null;
+  private isSubmitting = false;
+
   private clickHandler: ((e: MouseEvent) => void) | null = null;
 
   constructor(scene: Phaser.Scene) {
@@ -64,12 +66,12 @@ export class LeaderboardPanel extends BasePanel {
   }
 
   private bindEvents(): void {
-    // Remove previous listener if exists
     if (this.clickHandler) {
       this.overlay.removeEventListener("click", this.clickHandler);
     }
 
     this.clickHandler = async (e: MouseEvent) => {
+      e.stopPropagation();
       const target = e.target as HTMLElement;
 
       if (target.id === "lb-back") {
@@ -102,16 +104,21 @@ export class LeaderboardPanel extends BasePanel {
   }
 
   private async handleSubmit(): Promise<void> {
+    if (this.isSubmitting) return;
+    this.isSubmitting = true;
+
     const playerEl = document.getElementById("lb-player") as HTMLInputElement;
     const msgEl = document.getElementById("lb-msg") as HTMLElement;
     const player = playerEl.value.trim();
 
     if (!player) {
       msgEl.textContent = "Enter a name!";
+      this.isSubmitting = false;
       return;
     }
     if (!this.pendingScore || this.pendingScore <= 100) {
       msgEl.textContent = "Score must be above 100.";
+      this.isSubmitting = false;
       return;
     }
 
@@ -120,6 +127,8 @@ export class LeaderboardPanel extends BasePanel {
     msgEl.textContent = "✅ Saved!";
     playerEl.value = "";
     await this.loadTop5();
+
+    this.isSubmitting = false;
   }
 
   private async handleDelete(id: string): Promise<void> {
