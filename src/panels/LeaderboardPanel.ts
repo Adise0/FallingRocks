@@ -11,6 +11,7 @@ import {
 export class LeaderboardPanel extends BasePanel {
   private overlay!: HTMLElement;
   private pendingScore: number | null = null;
+  private clickHandler: ((e: MouseEvent) => void) | null = null;
 
   constructor(scene: Phaser.Scene) {
     super(scene);
@@ -63,7 +64,12 @@ export class LeaderboardPanel extends BasePanel {
   }
 
   private bindEvents(): void {
-    this.overlay.addEventListener("click", async (e) => {
+    // Remove previous listener if exists
+    if (this.clickHandler) {
+      this.overlay.removeEventListener("click", this.clickHandler);
+    }
+
+    this.clickHandler = async (e: MouseEvent) => {
       const target = e.target as HTMLElement;
 
       if (target.id === "lb-back") {
@@ -75,7 +81,9 @@ export class LeaderboardPanel extends BasePanel {
         await this.handleDelete(target.dataset.id!);
       if (target.dataset.action === "update")
         await this.handleUpdate(target.dataset.id!);
-    });
+    };
+
+    this.overlay.addEventListener("click", this.clickHandler);
   }
 
   setScore(score: number): void {
