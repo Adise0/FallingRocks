@@ -1,7 +1,18 @@
-import StartGame from './game/main';
+import * as Phaser from "phaser";
+import { MainMenu } from "./scenes/MainMenu";
+import { Game } from "./scenes/Game";
 
-document.addEventListener('DOMContentLoaded', () => {
+window.addEventListener("DOMContentLoaded", () => {
+  const config: Phaser.Types.Core.GameConfig = {
+    type: Phaser.AUTO,
+    backgroundColor: "#1a1a2e",
+    scene: [MainMenu, Game],
+    parent: "game-container",
+    physics: {
+      default: "arcade",
+      arcade: { debug: false },
+    },
+  };
 
-    StartGame('game-container');
-
+  new Phaser.Game(config);
 });
