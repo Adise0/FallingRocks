@@ -98,8 +98,14 @@ export class Game extends Phaser.Scene {
 
     this.cursors = this.input.keyboard!.createCursorKeys();
     this.wasd = {
-      left: this.input.keyboard!.addKey(Phaser.Input.Keyboard.KeyCodes.A),
-      right: this.input.keyboard!.addKey(Phaser.Input.Keyboard.KeyCodes.D),
+      left: this.input.keyboard!.addKey(
+        Phaser.Input.Keyboard.KeyCodes.A,
+        false,
+      ),
+      right: this.input.keyboard!.addKey(
+        Phaser.Input.Keyboard.KeyCodes.D,
+        false,
+      ),
     };
     this.pauseKey = this.input.keyboard!.addKey(
       Phaser.Input.Keyboard.KeyCodes.P,
@@ -333,6 +339,7 @@ export class Game extends Phaser.Scene {
           .setText(`GAME OVER\nScore: ${this.score}`)
           .setVisible(true);
         this.time.delayedCall(1500, () => {
+          this.scene.stop();
           this.scene.start("MainMenu", { gameOver: true, score: this.score });
         });
         break;
@@ -377,5 +384,12 @@ export class Game extends Phaser.Scene {
 
       if (rect.y > this.scale.height + 40) rect.destroy();
     });
+  }
+
+  shutdown(): void {
+    this.input.keyboard!.removeAllListeners();
+    this.toggleKey?.removeAllListeners();
+    this.pauseKey?.removeAllListeners();
+    this.escKey?.removeAllListeners();
   }
 }

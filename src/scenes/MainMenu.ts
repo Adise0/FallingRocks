@@ -23,9 +23,9 @@ export class MainMenu extends Phaser.Scene {
     };
 
     if (this.initData.gameOver && this.initData.score !== undefined) {
+      Object.values(this.panels).forEach((p) => p.hide());
       const lb = this.panels.leaderboard as LeaderboardPanel;
-      this.showPanel("leaderboard");
-      lb.setScore(this.initData.score);
+      lb.show(this.initData.score);
     } else {
       this.showPanel("main");
     }
